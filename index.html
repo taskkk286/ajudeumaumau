@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ajude um Auau</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfcf8;--ink:#1c2f26;--muted:#5d6f64;--line:#d9e3da;--green:#1f5a3f;--gold:#f0b03a;--gold-ink:#3a2700;--card:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14201a;--ink:#eef4ee;--muted:#a3b5a8;--line:#2c4034;--green:#6fcf9b;--card:#1b2b23}}
+:root[data-theme="dark"]{--bg:#14201a;--ink:#eef4ee;--muted:#a3b5a8;--line:#2c4034;--green:#6fcf9b;--card:#1b2b23}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:32px 20px 56px}
+h1{font-weight:800;font-size:clamp(2.2rem,9vw,3.4rem);line-height:1.02;margin:0 0 16px;letter-spacing:-.02em}
+p{margin:0 0 16px;max-width:60ch}
+.muted{color:var(--muted)}
+.valor{font-weight:800;font-size:2.2rem;line-height:1.1}
+.barra{height:22px;border-radius:11px;background:var(--line);overflow:hidden;margin:12px 0 8px}
+.barra i{display:block;height:100%;width:0;background:var(--gold);border-radius:11px;transition:width 1s ease}
+.linha{display:flex;justify-content:space-between;gap:12px;font-size:.95rem;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:28px}
+h2{font-size:1.25rem;margin:0 0 4px}
+.opcoes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 10px}
+button,input{font:inherit;color:var(--ink)}
+.opcoes button,#outro{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 6px;cursor:pointer}
+#outro{width:100%;cursor:text}
+.opcoes button[aria-pressed=true]{border-color:var(--green);background:var(--green);color:var(--bg);font-weight:600}
+.qr{display:flex;justify-content:center;margin:20px 0 6px}
+#qr{background:#fff;padding:12px;border-radius:12px;line-height:0}
+#copiar{width:100%;font-weight:600;font-size:1.1rem;padding:16px;border:0;border-radius:12px;background:var(--gold);color:var(--gold-ink);cursor:pointer}
+#codigo{display:block;width:100%;margin-top:12px;font-size:.8rem;word-break:break-all;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;max-height:4.5em;overflow:auto}
+#msg{min-height:1.4em;margin:10px 0 0;font-size:.95rem}
+a{color:var(--green);font-weight:600}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+ul{padding-left:20px;margin:8px 0 0}li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Ração, vacina e um lar para quem não tem ninguém.</h1>
+<p>Ajudamos cães e outros animais abandonados. Cada doação paga comida, vacinas, castração e tratamento até eles encontrarem uma família.</p>
+
+<div class="valor" id="total"></div>
+<div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pb"><i id="fill"></i></div>
+<div class="linha"><span id="pct"></span><span id="meta"></span></div>
+
+<section class="card">
+<h2>Doe por Pix</h2>
+<div class="muted">O valor vai direto para a conta de quem cuida dos animais, sem taxa nenhuma.</div>
+<div class="opcoes" id="opcoes"></div>
+<input id="outro" type="number" min="1" step="1" inputmode="numeric" placeholder="Outro valor em reais" aria-label="Outro valor em reais">
+<div class="qr"><div id="qr"></div></div>
+<button id="copiar">Copiar código Pix</button>
+<code id="codigo"></code>
+<p id="msg" role="status"></p>
+<p class="muted" style="margin:0;font-size:.9rem">Abra o app do seu banco, escolha Pix, depois "Pix copia e cola" ou "Ler QR Code". Favorecido: <span id="favorecido"></span>.</p>
+</section>
+
+<section class="card">
+<h2>Para onde vai o dinheiro</h2>
+<ul>
+<li>Ração e água para os animais resgatados</li>
+<li>Vacinas, vermífugo e castração</li>
+<li>Consultas e tratamentos veterinários</li>
+</ul>
+<p class="muted" style="margin-top:14px">Postamos fotos e comprovantes de cada gasto no Instagram <a href="https://www.instagram.com/ajudeumauau" target="_blank" rel="noopener">@ajudeumauau</a>.</p>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ====== CONFIGURE AQUI ====== */
+const CONFIG={
+  CHAVE_PIX:"e68e12d3-1cca-4edf-a580-bd6248909330",
+  NOME:"Marcos Antônio da Silva",
+  CIDADE:"Seara",
+  META:5000,
+  ARRECADADO:0,           // atualize este número à mão quando entrarem doações
+  VALORES:[10,25,50]
+};
+/* ============================ */
+const $=id=>document.getElementById(id);
+const brl=n=>"R$ "+Number(n).toLocaleString("pt-BR",{maximumFractionDigits:0});
+const limpa=(s,n)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ]/g,"").toUpperCase().slice(0,n);
+const tlv=(id,v)=>id+String(v.length).padStart(2,"0")+v;
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,"0")}
+function payload(valor){
+  const conta=tlv("00","br.gov.bcb.pix")+tlv("01",CONFIG.CHAVE_PIX);
+  let p=tlv("00","01")+tlv("26",conta)+tlv("52","0000")+tlv("53","986");
+  if(valor>0)p+=tlv("54",valor.toFixed(2));
+  p+=tlv("58","BR")+tlv("59",limpa(CONFIG.NOME,25))+tlv("60",limpa(CONFIG.CIDADE,15))+tlv("62",tlv("05","***"));
+  p+="6304";return p+crc16(p);
+}
+
+/* progresso */
+const pct=Math.min(100,Math.round(CONFIG.ARRECADADO/CONFIG.META*100));
+$("total").textContent=brl(CONFIG.ARRECADADO)+" arrecadados";
+$("pct").textContent=pct+"% da meta";$("meta").textContent="Meta: "+brl(CONFIG.META);
+$("pb").setAttribute("aria-valuenow",pct);
+requestAnimationFrame(()=>{$("fill").style.width=pct+"%"});
+$("favorecido").textContent=CONFIG.NOME+" ("+CONFIG.CIDADE+")";
+
+/* QR e copia e cola */
+const configurado=!CONFIG.CHAVE_PIX.includes("COLE");
+let valor=0,qr=null,codigo="";
+function atualizar(){
+  if(!configurado){$("qr").textContent="";$("msg").textContent="Falta colocar a chave Pix no arquivo (veja CONFIG).";return}
+  codigo=payload(valor);$("codigo").textContent=codigo;
+  if(!qr)qr=new QRCode($("qr"),{text:codigo,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
+  else qr.makeCode(codigo);
+}
+const botoes=[{v:0,t:"Qualquer valor"},...CONFIG.VALORES.map(v=>({v,t:brl(v)}))];
+botoes.forEach(o=>{
+  const b=document.createElement("button");b.textContent=o.t;b.setAttribute("aria-pressed",o.v===0);
+  b.onclick=()=>{valor=o.v;$("outro").value="";[...$("opcoes").children].forEach(x=>x.setAttribute("aria-pressed",x===b));atualizar()};
+  $("opcoes").appendChild(b);
+});
+$("outro").oninput=e=>{valor=Math.max(0,Number(e.target.value)||0);[...$("opcoes").children].forEach(x=>x.setAttribute("aria-pressed",false));atualizar()};
+$("copiar").onclick=async()=>{
+  if(!configurado){$("msg").textContent="Falta colocar a chave Pix no arquivo (veja CONFIG).";return}
+  try{await navigator.clipboard.writeText(codigo)}catch(e){const r=document.createRange();r.selectNodeContents($("codigo"));const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy")}
+  $("msg").textContent="Código copiado! Cole no app do seu banco em Pix copia e cola.";
+};
+atualizar();
+</script>
+</body>
+</html>
